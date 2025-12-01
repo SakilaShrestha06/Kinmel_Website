@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block extra_css %}
+<style>
+    .success-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    .success-card {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .success-icon {
+        width: 100px;
+        height: 100px;
+        background: linear-gradient(45deg, #28a745, #20c997);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        animation: pulse 2s infinite;
+    }
+    .success-icon i {
+        font-size: 3rem;
+        color: white;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    .order-summary {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 30px 0;
+        text-align: left;
+    }
+    .next-steps {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 20px;
+        margin: 30px 0;
+        border-radius: 5px;
+        text-align: left;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 30px;
+    }
+    .tracking-info {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        text-align: left;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="success-container">
+        <div class="success-card">
+            <!-- Success Icon -->
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+
+            <!-- Success Message -->
+            <h2 class="text-success mb-3">Payment Successful!</h2>
+            <p class="lead text-muted mb-4">
+                Thank you for your order. Your payment has been processed successfully.
+            </p>
+
+            <!-- Order Information -->
+            <div class="order-summary">
+                <h5 class="mb-3"><i class="fas fa-receipt me-2"></i>Order Confirmation</h5>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong>Order Number:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-primary fs-6">{{ order.order_number }}</span>
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong>Order Date:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ order.created_at|date:"F d, Y g:i A" }}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong>Payment Method:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {% if order.payment_method == 'cash_on_delivery' %}
+                            <i class="fas fa-money-bill-wave me-1"></i>Cash on Delivery
+                        {% elif order.payment_method == 'esewa' %}
+                            <i class="fas fa-mobile-alt me-1"></i>eSewa
+                        {% elif order.payment_method == 'paypal' %}
+                            <i class="fab fa-paypal me-1"></i>PayPal
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong>Shipping Method:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {% if order.shipping_method == 'standard' %}
+                            <i class="fas fa-truck me-1"></i>Standard Delivery (5-7 days)
+                        {% elif order.shipping_method == 'express' %}
+                            <i class="fas fa-shipping-fast me-1"></i>Express Delivery (2-3 days)
+                        {% elif order.shipping_method == 'overnight' %}
+                            <i class="fas fa-rocket me-1"></i>Overnight Delivery (1 day)
+                        {% elif order.shipping_method == 'pickup' %}
+                            <i class="fas fa-store me-1"></i>Store Pickup
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong>Total Amount:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="fs-5 fw-bold text-success">${{ order.total_amount }}</span>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-sm-4">
+                        <strong>Status:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-success">{{ order.get_status_display }}</span>
+                        <span class="badge bg-info ms-2">{{ order.get_payment_status_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="order-summary">
+                <h5 class="mb-3"><i class="fas fa-box me-2"></i>Order Items</h5>
+                {% for item in order_items %}
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">{{ item.product.name }}</div>
+                        <small class="text-muted">{{ item.product.shop.name }}</small>
+                    </div>
+                    <div class="text-end">
+                        <div>Qty: {{ item.quantity }}</div>
+                        <div class="fw-bold">${{ item.total_price }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Next Steps -->
+            <div class="next-steps">
+                <h6><i class="fas fa-info-circle me-2"></i>What happens next?</h6>
+                <ul class="mb-0">
+                    {% if order.payment_method == 'cash_on_delivery' %}
+                    <li>Your order has been confirmed and will be processed shortly</li>
+                    <li>You will pay cash when your order is delivered</li>
+                    <li>We'll send you tracking information once your order ships</li>
+                    {% else %}
+                    <li>Your payment has been processed successfully</li>
+                    <li>Your order will be processed and shipped within 1-2 business days</li>
+                    <li>You'll receive tracking information via email</li>
+                    {% endif %}
+                    <li>You can track your order status in your account</li>
+                </ul>
+            </div>
+
+            <!-- Shipping Information -->
+            {% if order.shipping_method != 'pickup' %}
+            <div class="tracking-info">
+                <h6><i class="fas fa-shipping-fast me-2"></i>Shipping Information</h6>
+                <p class="mb-2"><strong>Delivery Address:</strong></p>
+                <address class="mb-0">
+                    {{ order.shipping_name }}<br>
+                    {{ order.shipping_address }}<br>
+                    {{ order.shipping_city }}, {{ order.shipping_state }} {{ order.shipping_postal_code }}<br>
+                    Phone: {{ order.shipping_phone }}
+                </address>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-primary">
+                    <i class="fas fa-eye me-2"></i>View Order Details
+                </a>
+                <a href="{% url 'orders:order_history' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-history me-2"></i>Order History
+                </a>
+                <a href="{% url 'shops:product_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-shopping-bag me-2"></i>Continue Shopping
+                </a>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="mt-4 pt-4 border-top">
+                <h6>Need Help?</h6>
+                <p class="text-muted mb-0">
+                    If you have any questions about your order, please contact our customer support at 
+                    <a href="mailto:support@kinmel.com">support@kinmel.com</a> or call us at +1 (555) 123-4567.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Confetti animation (optional)
+    function createConfetti() {
+        const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffeaa7'];
+        
+        for (let i = 0; i < 50; i++) {
+            const confetti = $('<div>').css({
+                position: 'fixed',
+                top: '-10px',
+                left: Math.random() * 100 + '%',
+                width: '10px',
+                height: '10px',
+                backgroundColor: colors[Math.floor(Math.random() * colors.length)],
+                borderRadius: '50%',
+                zIndex: 9999,
+                pointerEvents: 'none'
+            });
+            
+            $('body').append(confetti);
+            
+            confetti.animate({
+                top: $(window).height() + 10,
+                left: '+=' + (Math.random() * 200 - 100)
+            }, Math.random() * 3000 + 2000, function() {
+                $(this).remove();
+            });
+        }
+    }
+    
+    // Trigger confetti animation
+    setTimeout(createConfetti, 500);
+    
+    // Auto-redirect to order details after 30 seconds (optional)
+    let countdown = 30;
+    const redirectTimer = setInterval(function() {
+        countdown--;
+        if (countdown <= 0) {
+            clearInterval(redirectTimer);
+            // Uncomment to enable auto-redirect
+            // window.location.href = '{% url "orders:order_detail" order.id %}';
+        }
+    }, 1000);
+});
+</script>
+{% endblock %}

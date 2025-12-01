@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Product - {{ product.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    .form-section {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .section-title {
+        color: #495057;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+    }
+    .image-preview {
+        max-width: 150px;
+        max-height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #dee2e6;
+        margin: 5px;
+    }
+    .current-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    .price-input {
+        position: relative;
+    }
+    .price-input::before {
+        content: '$';
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        z-index: 10;
+    }
+    .price-input input {
+        padding-left: 25px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="form-container">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-edit me-2"></i>Edit Product</h2>
+                <p class="text-muted mb-0">Update product information for {{ product.shop.name }}</p>
+            </div>
+            <div>
+                <a href="{% url 'shops:shop_products' product.shop.pk %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Products
+                </a>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <!-- Basic Information -->
+            <div class="form-section">
+                <h4 class="section-title"><i class="fas fa-info-circle me-2"></i>Basic Information</h4>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag me-1"></i>Product Name *
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                <i class="fas fa-list me-1"></i>Category *
+                            </label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label">
+                        <i class="fas fa-align-left me-1"></i>Description *
+                    </label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                    {% endif %}
+                    <div class="form-text">Provide detailed information about your product</div>
+                </div>
+            </div>
+
+            <!-- Pricing & Inventory -->
+            <div class="form-section">
+                <h4 class="section-title"><i class="fas fa-dollar-sign me-2"></i>Pricing & Inventory</h4>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="{{ form.price.id_for_label }}" class="form-label">
+                                <i class="fas fa-money-bill me-1"></i>Price *
+                            </label>
+                            <div class="price-input">
+                                {{ form.price }}
+                            </div>
+                            {% if form.price.errors %}
+                                <div class="text-danger small mt-1">{{ form.price.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="{{ form.stock_quantity.id_for_label }}" class="form-label">
+                                <i class="fas fa-boxes me-1"></i>Stock Quantity *
+                            </label>
+                            {{ form.stock_quantity }}
+                            {% if form.stock_quantity.errors %}
+                                <div class="text-danger small mt-1">{{ form.stock_quantity.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="{{ form.sku.id_for_label }}" class="form-label">
+                                <i class="fas fa-barcode me-1"></i>SKU
+                            </label>
+                            {{ form.sku }}
+                            {% if form.sku.errors %}
+                                <div class="text-danger small mt-1">{{ form.sku.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Stock Keeping Unit (optional)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Images -->
+            <div class="form-section">
+                <h4 class="section-title"><i class="fas fa-images me-2"></i>Product Images</h4>
+                
+                {% if product.images.all %}
+                <div class="current-images">
+                    <label class="form-label w-100">Current Images:</label>
+                    {% for image in product.images.all %}
+                        <img src="{{ image.image.url }}" alt="{{ product.name }}" class="image-preview">
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-upload me-1"></i>{% if product.images.all %}Update Images{% else %}Product Images{% endif %}
+                    </label>
+                    {{ formset.management_form }}
+                    
+                    <div id="image-formset">
+                        {% for form in formset %}
+                            <div class="image-form mb-3 p-3 border rounded">
+                                {% if form.instance.pk %}
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong>Image {{ forloop.counter }}</strong>
+                                        {{ form.DELETE }}
+                                        <label for="{{ form.DELETE.id_for_label }}" class="form-check-label text-danger">
+                                            Delete this image
+                                        </label>
+                                    </div>
+                                {% endif %}
+                                
+                                {{ form.image }}
+                                {% if form.image.errors %}
+                                    <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+                                {% endif %}
+                                
+                                {{ form.alt_text }}
+                                {% if form.alt_text.errors %}
+                                    <div class="text-danger small mt-1">{{ form.alt_text.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="form-text">Upload high-quality images of your product (recommended: 800x800px)</div>
+                </div>
+            </div>
+
+            <!-- Product Status -->
+            <div class="form-section">
+                <h4 class="section-title"><i class="fas fa-toggle-on me-2"></i>Product Status</h4>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                <i class="fas fa-eye me-1"></i>Product is Active
+                            </label>
+                            <div class="form-text">Inactive products won't be visible to customers</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            {{ form.is_featured }}
+                            <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
+                                <i class="fas fa-star me-1"></i>Featured Product
+                            </label>
+                            <div class="form-text">Featured products appear prominently</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-section">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'shops:shop_products' product.shop.pk %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i>Update Product
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Form validation
+    $('form').submit(function(e) {
+        let isValid = true;
+        
+        // Check required fields
+        $('input[required], select[required], textarea[required]').each(function() {
+            if (!$(this).val().trim()) {
+                isValid = false;
+                $(this).addClass('is-invalid');
+            } else {
+                $(this).removeClass('is-invalid');
+            }
+        });
+
+        // Validate price
+        const price = $('#{{ form.price.id_for_label }}').val();
+        if (price && (isNaN(price) || parseFloat(price) <= 0)) {
+            isValid = false;
+            $('#{{ form.price.id_for_label }}').addClass('is-invalid');
+            alert('Please enter a valid price greater than 0.');
+        }
+
+        // Validate stock quantity
+        const stock = $('#{{ form.stock_quantity.id_for_label }}').val();
+        if (stock && (isNaN(stock) || parseInt(stock) < 0)) {
+            isValid = false;
+            $('#{{ form.stock_quantity.id_for_label }}').addClass('is-invalid');
+            alert('Please enter a valid stock quantity (0 or greater).');
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+
+    // Remove invalid class on input
+    $('input, select, textarea').on('input change', function() {
+        $(this).removeClass('is-invalid');
+    });
+});
+</script>
+{% endblock %}

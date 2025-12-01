@@ -1,0 +1,224 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PayPal Payment{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+    .payment-card {
+        background: white;
+        border-radius: 15px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .paypal-logo {
+        width: 200px;
+        height: auto;
+        margin-bottom: 20px;
+    }
+    .payment-amount {
+        font-size: 2.5rem;
+        font-weight: bold;
+        color: #0070ba;
+        margin: 20px 0;
+    }
+    .order-details {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        text-align: left;
+    }
+    .security-info {
+        background: #e3f2fd;
+        border-left: 4px solid #2196f3;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 5px;
+    }
+    .sandbox-notice {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 20px 0;
+        color: #856404;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="payment-container">
+        <div class="payment-card">
+            <!-- PayPal Logo -->
+            <div class="mb-4">
+                <img src="{% static 'images/paypal-logo.png' %}" alt="PayPal" class="paypal-logo">
+                <h3 class="mt-3">Secure Payment with PayPal</h3>
+                <p class="text-muted">Pay safely with your PayPal account or credit card</p>
+            </div>
+
+            <!-- Sandbox Notice -->
+            <div class="sandbox-notice">
+                <h6><i class="fas fa-info-circle me-2"></i>Sandbox Mode</h6>
+                <p class="mb-0 small">This is a test payment using PayPal Sandbox. No real money will be charged.</p>
+            </div>
+
+            <!-- Payment Amount -->
+            <div class="payment-amount">
+                ${{ order.total_amount }}
+            </div>
+
+            <!-- Order Details -->
+            <div class="order-details">
+                <h5 class="mb-3"><i class="fas fa-receipt me-2"></i>Order Details</h5>
+                <div class="row">
+                    <div class="col-6">
+                        <strong>Order Number:</strong>
+                    </div>
+                    <div class="col-6">
+                        {{ order.order_number }}
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-6">
+                        <strong>Items:</strong>
+                    </div>
+                    <div class="col-6">
+                        {{ order.items.count }} item{{ order.items.count|pluralize }}
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-6">
+                        <strong>Shipping:</strong>
+                    </div>
+                    <div class="col-6">
+                        ${{ order.shipping_amount }}
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-6">
+                        <strong>Total Amount:</strong>
+                    </div>
+                    <div class="col-6">
+                        <strong>${{ order.total_amount }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Information -->
+            <div class="security-info text-start">
+                <h6><i class="fas fa-shield-alt me-2"></i>Secure Payment</h6>
+                <ul class="mb-0 small">
+                    <li>Your payment is processed securely through PayPal</li>
+                    <li>We do not store your payment information</li>
+                    <li>All transactions are encrypted and protected</li>
+                    <li>PayPal Buyer Protection applies</li>
+                </ul>
+            </div>
+
+            <!-- PayPal Button Container -->
+            <div id="paypal-button-container" class="my-4"></div>
+
+            <!-- Alternative Actions -->
+            <div class="mt-4">
+                <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Order
+                </a>
+                <a href="{% url 'orders:cart' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-shopping-cart me-2"></i>Back to Cart
+                </a>
+            </div>
+
+            <!-- Test Account Info -->
+            <div class="mt-4 text-start">
+                <h6>Test Account Information:</h6>
+                <div class="small text-muted">
+                    <p><strong>Test Buyer Account:</strong></p>
+                    <p>Email: sb-buyer@business.example.com<br>
+                    Password: testpassword123</p>
+                    <p class="mb-0"><em>Use these credentials to test the payment in sandbox mode.</em></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- PayPal SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_config.client_id }}&currency={{ paypal_config.currency }}"></script>
+
+<script>
+// PayPal Button Configuration
+paypal.Buttons({
+    createOrder: function(data, actions) {
+        return actions.order.create({
+            purchase_units: [{
+                amount: {
+                    value: '{{ paypal_config.amount }}'
+                },
+                description: 'Order #{{ order.order_number }}',
+                custom_id: '{{ order.id }}'
+            }]
+        });
+    },
+    
+    onApprove: function(data, actions) {
+        return actions.order.capture().then(function(details) {
+            // Show success message
+            alert('Payment completed successfully!');
+            
+            // Redirect to success page
+            window.location.href = '{% url "orders:payment_success" order.id %}';
+        });
+    },
+    
+    onError: function(err) {
+        console.error('PayPal Error:', err);
+        alert('Payment failed. Please try again or contact support.');
+    },
+    
+    onCancel: function(data) {
+        alert('Payment was cancelled. You can try again when ready.');
+    },
+    
+    style: {
+        layout: 'vertical',
+        color: 'blue',
+        shape: 'rect',
+        label: 'paypal',
+        height: 50
+    }
+}).render('#paypal-button-container');
+
+// Show loading state
+$(document).ready(function() {
+    // Add loading indicator while PayPal loads
+    $('#paypal-button-container').html('<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading PayPal...</div>');
+    
+    // Check if PayPal loaded successfully
+    setTimeout(function() {
+        if ($('#paypal-button-container').find('.paypal-buttons').length === 0) {
+            $('#paypal-button-container').html(`
+                <div class="alert alert-warning">
+                    <h6>PayPal Loading Issue</h6>
+                    <p>PayPal buttons failed to load. Please:</p>
+                    <ul>
+                        <li>Check your internet connection</li>
+                        <li>Refresh the page</li>
+                        <li>Try a different payment method</li>
+                    </ul>
+                </div>
+            `);
+        }
+    }, 10000);
+});
+</script>
+{% endblock %}
